@@ -47,11 +47,20 @@ No real marketplace account or Telegram message is used in simulation mode.
 
 ## Installation
 
+### Requirements
+
+- Node.js 20 or newer.
+- npm.
+
+### Clone the repository
+
 ```bash
 git clone https://github.com/Leonardo-monteiro-DEV/orderflow-telegram-sales-notifier.git
 cd orderflow-telegram-sales-notifier
 npm install
 ```
+
+### Configure environment variables
 
 Create your environment file:
 
@@ -59,7 +68,16 @@ Create your environment file:
 cp .env.example .env
 ```
 
-Configure the environment variables:
+For local demo mode, configure:
+
+```env
+API_KEY=your_private_api_key
+DEMO_MODE=true
+```
+
+Demo mode uses simulated marketplace events and does not require Telegram credentials.
+
+For real Telegram notification delivery, configure:
 
 ```env
 API_KEY=your_private_api_key
@@ -69,6 +87,8 @@ DEMO_MODE=false
 ```
 
 Never commit your `.env` file or expose your credentials.
+
+**Important:** Demo mode and real notification delivery are separate configurations. The demo endpoint does not send real Telegram messages.
 
 ## Running the Application
 
