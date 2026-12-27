@@ -1,27 +1,55 @@
-# Telegram Sales Notifier API
+# OrderFlow — Marketplace Sales Notification Prototype
 
-A REST API built with Node.js, TypeScript, and Express that validates incoming orders and sends notifications to Telegram.
+OrderFlow is a Node.js and TypeScript prototype designed to process marketplace order events and prepare sales notifications for Telegram.
+
+The goal is to help online sellers stay informed about new orders without constantly checking their marketplace dashboard.
+
+**Project status:** Functional backend prototype with a simulated marketplace event flow. Real Mercado Libre integration and end-to-end Telegram delivery are not yet verified.
 
 ## Features
 
-- Receives orders through an HTTP endpoint.
-- Validates request data using Zod.
-- Protects the endpoint with an API key.
-- Sends order notifications through the Telegram Bot API.
-- Returns an error if Telegram notification delivery fails.
-- Includes automated tests with Vitest.
+- REST API built with Express and TypeScript.
+- API key authentication for order submissions.
+- Request validation using Zod.
+- Telegram notification service.
+- Marketplace event processing through an adapter-based architecture.
+- Backend-generated marketplace event simulation.
+- Interactive dashboard built with HTML, CSS, and JavaScript.
+- Automated tests using Vitest.
+- Demo endpoint rate limiting.
+
+## Demo
+
+The dashboard demonstrates the complete simulated processing flow:
+
+1. A fictional Mercado Libre order event is generated.
+2. The backend receives and validates the event.
+3. A simulated adapter retrieves the order details.
+4. OrderFlow generates the Telegram notification message.
+5. The dashboard displays the processed order and message preview.
+
+No real marketplace account or Telegram message is used in simulation mode.
+
+## Technology Stack
+
+- Node.js
+- TypeScript
+- Express
+- Zod
+- Telegram Bot API
+- HTML, CSS, JavaScript
+- Vitest
 
 ## Requirements
 
 - Node.js 20 or newer.
 - npm.
-- A Telegram bot token and chat ID for real notifications.
 
 ## Installation
 
 ```bash
-git clone YOUR_REPOSITORY_URL
-cd telegram-sales-notifier
+git clone https://github.com/Leonardo-monteiro-DEV/orderflow-telegram-sales-notifier.git
+cd orderflow-telegram-sales-notifier
 npm install
 ```
 
@@ -31,33 +59,65 @@ Create your environment file:
 cp .env.example .env
 ```
 
-Configure the variables in `.env`:
+Configure the environment variables:
 
 ```env
 API_KEY=your_private_api_key
 TELEGRAM_BOT_TOKEN=your_telegram_bot_token
 TELEGRAM_CHAT_ID=your_telegram_chat_id
+DEMO_MODE=false
 ```
 
-Never commit your `.env` file or share your credentials.
+Never commit your `.env` file or expose your credentials.
 
-## Development
+## Running the Application
+
+For development:
 
 ```bash
 npm run dev
 ```
 
-The API runs at `http://localhost:3000`.
+For production:
 
-## API
+```bash
+npm run build
+npm start
+```
 
-### Health check
+Open the dashboard at:
 
-`GET /`
+`http://localhost:3000`
 
-Returns the API status.
+Health check:
 
-### Create order
+`GET /health`
+
+## API Endpoints
+
+### Health Check
+
+`GET /health`
+
+Returns the application status.
+
+### Simulate a Marketplace Sale
+
+`POST /api/demo/simulate-sale`
+
+Requires:
+
+```env
+DEMO_MODE=true
+```
+
+Generates a fictional `orders_v2` marketplace event, processes a sample order, and returns a Telegram message preview.
+
+The simulation endpoint is rate-limited to five requests per minute per IP.
+
+**Important:** This endpoint does not connect to Mercado Libre or send real Telegram messages.
+
+### Create an Order
 
 `POST /api/orders`
 
@@ -73,71 +133,87 @@ Example request:
 ```json
 {
   "orderId": "1042",
-  "customer": "Juan Pérez",
-  "product": "Auriculares Bluetooth",
+  "customer": "John Smith",
+  "product": "Wireless Headphones",
   "total": 35000,
   "status": "paid"
 }
 ```
 
-Allowed statuses: `paid`, `pending`, `cancelled`.
+Allowed statuses:
 
-Successful response: `201 Created`, returned only after Telegram accepts the notification.
+- `paid`
+- `pending`
+- `cancelled`
 
-Invalid order data: `400 Bad Request`.
+Responses:
 
-Missing or invalid API key: `401 Unauthorized`.
+| Status | Description |
+|---|---|
+| 201 | Order received and Telegram notification accepted |
+| 400 | Invalid order data |
+| 401 | Missing or invalid API key |
+| 502 | Telegram notification failed |
+| 404 | Unknown route |
 
-Telegram notification failure: `502 Bad Gateway`.
+Real notification delivery requires valid Telegram credentials and a working bot.
 
-Unknown route: `404 Not Found`.
+## Testing
 
-## Tests and build
-
-Run the automated tests:
+Run automated tests:
 
 ```bash
 npm test
 ```
 
-Check TypeScript:
+TypeScript validation:
 
 ```bash
 npm run typecheck
 ```
 
-Build the project:
+Build:
 
 ```bash
 npm run build
 ```
 
-Run the production build:
+The project currently includes nine automated tests covering Telegram service behavior, order controller responses, and marketplace event processing.
 
-```bash
-npm start
-```
-
-## Project structure
+## Project Structure
 
 ```text
-src/
-  controllers/
-  middleware/
-  routes/
-  schemas/
-  services/
-  app.ts
-  server.ts
-test/
+orderflow-telegram-sales-notifier/
+├── public/
+│   ├── index.html
+│   ├── styles.css
+│   └── app.js
+├── src/
+│   ├── controllers/
+│   ├── middleware/
+│   ├── routes/
+│   ├── schemas/
+│   ├── services/
+│   ├── app.ts
+│   └── server.ts
+├── test/
+├── .env.example
+├── .gitignore
+├── package.json
+├── package-lock.json
+└── tsconfig.json
 ```
 
-## Notes
+## Current Limitations
 
-This project sends notifications but does not store orders in a database.
+- Real Mercado Libre webhook integration is not implemented.
+- Marketplace OAuth authorization is not implemented.
+- Real Telegram message delivery has not been verified end to end.
+- Orders are not persisted in a database.
+- Dashboard activity is maintained only during the browser session.
 
-The automated Telegram service tests mock the external API. Real message delivery requires valid Telegram credentials and a working bot.
+## Project Goal
 
-## License
+OrderFlow is intended to become an integration that detects new marketplace sales, retrieves their order details, and automatically notifies sellers through Telegram.
 
-MIT
+This repository demonstrates the backend architecture, processing logic, API validation, automated tests, and simulated event workflow required for that goal.
